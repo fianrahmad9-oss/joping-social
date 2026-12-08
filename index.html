@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123d35">
+<title>JOPING SOCIAL</title>
+<style>
+:root{--green:#123d35;--green2:#176b58;--gold:#f2bd43;--bg:#f3f6f4;--ink:#172b27;--muted:#70817b;--line:#e1e9e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+header{background:var(--green);color:white;padding:16px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #102e281c}
+.head{max-width:1050px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;font-weight:900;letter-spacing:1px}.tag{font-size:12px;color:#d4e6df;margin-top:3px}
+button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--green2);color:white}button.gold{background:var(--gold);color:#302400}button.light{background:#eaf1ed;color:var(--green)}button:disabled{opacity:.55;cursor:not-allowed}
+main{max-width:1050px;margin:22px auto;padding:0 14px}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px}
+.panel,.post,.auth{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 3px 14px #17382b08}
+.side h3{margin:0 0 8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.profile-name{font-size:18px;font-weight:800;margin:12px 0 3px}
+.avatar{width:76px;height:76px;border-radius:50%;background:#e7f2ed;display:grid;place-items:center;font-size:26px;color:var(--green2);font-weight:bold;overflow:hidden;object-fit:cover}.avatar img,.miniavatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.feedtop{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px}.feedtop h2{margin:0;font-size:21px}
+textarea,input{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink)}
+textarea{min-height:92px;resize:vertical}.field{margin:10px 0}.field label{font-size:13px;font-weight:bold;display:block;margin:0 0 6px}
+.compose{margin-bottom:15px}.compose-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.post{margin-bottom:13px}.posthead{display:flex;align-items:center;gap:10px}.miniavatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#e7f2ed;display:grid;place-items:center;color:var(--green2);font-weight:bold;overflow:hidden}.miniavatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.author{font-weight:800}.date{font-size:12px;color:var(--muted);margin-top:3px}.posttext{white-space:pre-wrap;line-height:1.55;margin:14px 0}.postimg{max-width:100%;border-radius:12px;max-height:420px;object-fit:cover}
+.postactions{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.postactions button{background:#f0f5f2;color:var(--green);padding:8px 12px}.comment-list{margin-top:10px}.comment-item{background:#f5f8f6;border-radius:10px;padding:9px 11px;margin:7px 0;font-size:14px;line-height:1.45}.comment-author{font-weight:800;color:var(--green)}.comment-form{display:flex;gap:7px;margin-top:9px}.comment-form input{min-width:0;flex:1}.comment-form button{white-space:nowrap;padding:9px 12px}
+.authwrap{max-width:440px;margin:38px auto;padding:0 14px}.auth h2{margin:0 0 5px}.auth .muted{margin-bottom:15px}.hidden{display:none!important}.status{font-size:13px;margin:10px 0;color:var(--green2);min-height:18px}.error{color:#b42318}.tabs{display:flex;gap:8px;margin-bottom:15px}.tabs button{flex:1}.tabs button.active{background:var(--green);color:white}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 12px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.side{order:2}.brand{font-size:21px}main{margin-top:14px}.side .panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div><div class="brand">JOPING SOCIAL</div><div class="tag">Terhubung dengan warga dan komunitas lokal</div></div><button id="logoutBtn" class="gold hidden">Keluar</button></div></header>
+<section id="authView" class="authwrap">
+ <div class="auth">
+  <h2>Selamat datang</h2><div class="muted">Masuk atau buat akun JOPING SOCIAL.</div>
+  <div class="tabs"><button id="loginTab" class="active">Masuk</button><button id="signupTab" class="light">Daftar</button></div>
+  <form id="authForm">
+   <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+   <div class="field"><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Minimal 8 karakter"></div>
+   <div id="nameField" class="field hidden"><label>Nama tampilan</label><input id="displayName" maxlength="50" placeholder="Nama Anda"></div>
+   <button id="authSubmit" class="gold" style="width:100%">Masuk</button>
+  </form><div id="authStatus" class="status"></div>
+  <p class="muted">Pendaftaran menggunakan konfirmasi email. Periksa kotak masuk setelah mendaftar.</p>
+ </div>
+</section>
+<main id="appView" class="hidden">
+ <div class="layout">
+  <aside class="side">
+   <div class="panel">
+    <div class="avatar" id="avatar">J</div><div class="field"><label>Foto profil</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="muted">JPG, PNG, atau WebP · Maksimal 5 MB</div><button id="uploadAvatar" class="light" type="button" style="margin-top:8px;width:100%">Unggah foto profil</button></div><div class="profile-name" id="myName">Pengguna</div><div class="muted" id="myUsername">@pengguna</div>
+    <div class="field"><label>Nama tampilan</label><input id="editName" maxlength="50"></div>
+    <div class="field"><label>Username</label><input id="editUsername" maxlength="30" placeholder="username"></div>
+    <div class="field"><label>Bio</label><textarea id="editBio" maxlength="180" style="min-height:70px"></textarea></div>
+    <button id="saveProfile" style="width:100%">Simpan profil</button><div id="profileStatus" class="status"></div>
+   </div>
+   <div class="panel" style="margin-top:12px"><b>Komunitas Ploso</b><p class="muted">Bagikan kabar, cerita, dan kegiatan positif bersama warga.</p></div>
+  </aside>
+  <section>
+   <div class="feedtop"><h2>Beranda</h2><span class="muted">JOPING SOCIAL</span></div>
+   <div class="panel compose">
+    <b>Apa yang ingin Anda bagikan?</b>
+    <div class="field"><textarea id="postContent" maxlength="3000" placeholder="Tulis kabar atau cerita Anda..."></textarea></div>
+    <div class="field"><label>Link foto (opsional)</label><input id="postImage" type="url" placeholder="https://..."></div>
+    <div class="compose-actions"><span class="muted">Bagikan dengan komunitas</span><button id="publishBtn" class="gold">Terbitkan</button></div>
+    <div id="postStatus" class="status"></div>
+   </div>
+   <div id="feed"><div class="panel muted">Memuat kiriman...</div></div>
+  </section>
+ </div>
+</main>
+<footer>© JOPING SOCIAL · Dibangun untuk komunitas lokal</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ready=window.JOPING_CONFIG && window.JOPING_CONFIG.url && window.JOPING_CONFIG.key &&
+ !window.JOPING_CONFIG.url.includes("ISI_") && !window.JOPING_CONFIG.key.includes("ISI_");
+let sb=null,signupMode=false,currentUser=null,currentProfile=null;
+function status(id,msg,isError=false){$(id).textContent=msg;$(id).className='status'+(isError?' error':'')}
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showAuth(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('logoutBtn').classList.add('hidden')}
+function showApp(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('logoutBtn').classList.remove('hidden')}
+function setMode(signup){signupMode=signup;$('loginTab').classList.toggle('active',!signup);$('signupTab').classList.toggle('active',signup);$('loginTab').classList.toggle('light',signup);$('signupTab').classList.toggle('light',!signup);$('nameField').classList.toggle('hidden',!signup);$('authSubmit').textContent=signup?'Buat akun':'Masuk';$('password').autocomplete=signup?'new-password':'current-password';status('authStatus','')}
+$('loginTab').onclick=()=>setMode(false);$('signupTab').onclick=()=>setMode(true);
+$('authForm').onsubmit=async e=>{e.preventDefault();if(!sb){status('authStatus','Konfigurasi Supabase belum diisi.',true);return}
+ const email=$('email').value.trim(),password=$('password').value;
+ $('authSubmit').disabled=true;status('authStatus','Memproses...');
+ try{
+  if(signupMode){const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:$('displayName').value.trim()||email.split('@')[0]}}});if(error)throw error;
+   if(data.session){currentUser=data.user;await ensureProfile();await startApp()}else status('authStatus','Pendaftaran berhasil. Silakan buka email untuk konfirmasi, lalu kembali dan masuk.')}
+  else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await ensureProfile();await startApp()}
+ }catch(err){status('authStatus',err.message||'Terjadi kesalahan.',true)}finally{$('authSubmit').disabled=false}
+};
+async function ensureProfile(){
+ const {data}=await sb.from('social_profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
+ if(data){currentProfile=data;return}
+ const display=(currentUser.user_metadata?.display_name||currentUser.email.split('@')[0]).slice(0,50);
+ const base=display.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,22)||'anggota';
+ const username=base+'_'+currentUser.id.slice(0,5);
+ const {data:created,error}=await sb.from('social_profiles').insert({user_id:currentUser.id,username,display_name:display,bio:''}).select().single();
+ if(error)throw error;currentProfile=created;
+}
+async function startApp(){showApp();await loadProfile();await loadFeed()}
+async function loadProfile(){
+ const p=currentProfile||{};$('myName').textContent=p.display_name||'Pengguna';$('myUsername').textContent='@'+(p.username||'anggota');$('avatar').textContent=(p.display_name||'J').slice(0,1).toUpperCase();$('editName').value=p.display_name||'';$('editUsername').value=p.username||'';$('editBio').value=p.bio||''
+}
+$('uploadAvatar').onclick=async()=>{
+  const file=$('avatarFile').files[0];
+  if(!file){status('profileStatus','Pilih foto terlebih dahulu.',true);return}
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){status('profileStatus','Format harus JPG, PNG, atau WebP.',true);return}
+  if(file.size>5*1024*1024){status('profileStatus','Ukuran foto maksimal 5 MB.',true);return}
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const btn=$('uploadAvatar');btn.disabled=true;status('profileStatus','Mengunggah foto...');
+  try{
+    const {error:uploadError}=await sb.storage.from('profile-photos').upload(path,file,{contentType:file.type,upsert:false});
+    if(uploadError)throw uploadError;
+    const {data:urlData}=sb.storage.from('profile-photos').getPublicUrl(path);
+    const {data,error:updateError}=await sb.from('social_profiles').update({avatar_url:urlData.publicUrl}).eq('user_id',currentUser.id).select().single();
+    if(updateError)throw updateError;
+    currentProfile=data;await loadProfile();$('avatarFile').value='';status('profileStatus','Foto profil berhasil diperbarui.');
+  }catch(err){status('profileStatus',err.message||'Gagal mengunggah foto.',true)}
+  finally{btn.disabled=false}
+};
+$('saveProfile').onclick=async()=>{
+ const username=$('editUsername').value.trim().toLowerCase();
+ if(!/^[a-z0-9_]{3,30}$/.test(username)){status('profileStatus','Username 3–30 karakter: huruf kecil, angka, atau garis bawah.',true);return}
+ status('profileStatus','Menyimpan...');
+ const updates={display_name:$('editName').value.trim(),username,bio:$('editBio').value.trim()};
+ const {data,error}=await sb.from('social_profiles').update(updates).eq('user_id',currentUser.id).select().single();
+ if(error){status('profileStatus',error.message,true);return}currentProfile=data;await loadProfile();status('profileStatus','Profil berhasil diperbarui.')
+};
+async function loadFeed(){
+ const {data,error}=await sb.from('social_posts').select('id,author_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(50);
+ if(error){$('feed').innerHTML='<div class="panel muted">Tidak dapat memuat kiriman: '+safe(error.message)+'</div>';return}
+ if(!data.length){$('feed').innerHTML='<div class="panel muted">Belum ada kiriman. Jadilah yang pertama berbagi cerita!</div>';return}
+ const ids=[...new Set(data.map(p=>p.author_id))];
+ const {data:profiles}=await sb.from('social_profiles').select('user_id,username,display_name,avatar_url').in('user_id',ids);
+ const map=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
+ $('feed').innerHTML=data.map(p=>{const a=map[p.author_id]||{};return `<article class="post"><div class="posthead"><div class="miniavatar">${a.avatar_url?`<img src="${safe(a.avatar_url)}" alt="Foto profil" loading="lazy">`:safe((a.display_name||'J').slice(0,1).toUpperCase())}</div><div><div class="author">${safe(a.display_name||'Anggota JOPING')}</div><div class="date">@${safe(a.username||'anggota')} · ${new Date(p.created_at).toLocaleString('id-ID')}</div></div></div><div class="posttext">${safe(p.content)}</div>${p.image_url?`<img class="postimg" src="${safe(p.image_url)}" alt="Foto kiriman" loading="lazy">`:''}<div class="postactions"><button data-like="${p.id}">♡ Suka</button></div><div id="comments-${p.id}" class="comment-list"><span class="muted">Memuat komentar...</span></div><div class="comment-form"><input id="comment-input-${p.id}" maxlength="1000" placeholder="Tulis komentar..."><button data-send-comment="${p.id}">Kirim</button></div></article>`}).join('');
+ document.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>likePost(b.dataset.like,b));
+ document.querySelectorAll('[data-send-comment]').forEach(b=>b.onclick=()=>commentPost(b.dataset.sendComment));
+ await Promise.all(data.map(p=>loadComments(p.id)));
+}
+$('publishBtn').onclick=async()=>{const content=$('postContent').value.trim(),image_url=$('postImage').value.trim()||null;if(!content){status('postStatus','Tulis isi kiriman terlebih dahulu.',true);return}
+ $('publishBtn').disabled=true;status('postStatus','Menerbitkan...');
+ const {error}=await sb.from('social_posts').insert({author_id:currentUser.id,content,image_url,visibility:'public'});
+ if(error)status('postStatus',error.message,true);else{$('postContent').value='';$('postImage').value='';status('postStatus','Kiriman berhasil diterbitkan.');await loadFeed()}
+ $('publishBtn').disabled=false;
+};
+async function likePost(postId,button){
+ const {data:existing,error:findErr}=await sb.from('social_likes').select('id').eq('post_id',postId).eq('user_id',currentUser.id).maybeSingle();
+ if(findErr){alert(findErr.message);return}
+ if(existing){const {error}=await sb.from('social_likes').delete().eq('id',existing.id);if(error)alert(error.message);else button.textContent='♡ Suka'}
+ else{const {error}=await sb.from('social_likes').insert({post_id:postId,user_id:currentUser.id});if(error)alert(error.message);else button.textContent='♥ Disukai'}
+}
+async function loadComments(postId){
+ const area=$('comments-'+postId);if(!area)return;
+ const {data,error}=await sb.from('social_comments').select('id,author_id,content,created_at').eq('post_id',postId).order('created_at',{ascending:true});
+ if(error){area.innerHTML='<span class="muted">Komentar belum dapat dimuat: '+safe(error.message)+'</span>';return}
+ if(!data||!data.length){area.innerHTML='<span class="muted">Belum ada komentar.</span>';return}
+ const ids=[...new Set(data.map(c=>c.author_id))];
+ const {data:profiles}=await sb.from('social_profiles').select('user_id,display_name,username').in('user_id',ids);
+ const map=Object.fromEntries((profiles||[]).map(p=>[p.user_id,p]));
+ area.innerHTML=data.map(c=>{const a=map[c.author_id]||{};return `<div class="comment-item"><span class="comment-author">${safe(a.display_name||a.username||'Anggota')}</span><div>${safe(c.content)}</div><div class="date">${new Date(c.created_at).toLocaleString('id-ID')}</div></div>`}).join('');
+}
+async function commentPost(postId){
+ const input=$('comment-input-'+postId);const content=input?.value.trim();if(!content)return;
+ const button=document.querySelector(`[data-send-comment="${postId}"]`);if(button)button.disabled=true;
+ const {error}=await sb.from('social_comments').insert({post_id:postId,author_id:currentUser.id,content});
+ if(error){alert(error.message);if(button)button.disabled=false;return}
+ input.value='';await loadComments(postId);if(button)button.disabled=false;
+}
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();currentUser=null;currentProfile=null;showAuth()};
+(async()=>{
+ if(!ready){showAuth();status('authStatus','Sebelum dipakai, isi URL dan publishable key Supabase pada file config.js.',true);return}
+ sb=window.supabase.createClient(window.JOPING_CONFIG.url,window.JOPING_CONFIG.key);
+ const {data:{session}}=await sb.auth.getSession();
+ if(session){currentUser=session.user;try{await ensureProfile();await startApp()}catch(e){showAuth();status('authStatus',e.message,true)}}else showAuth();
+ sb.auth.onAuthStateChange(async(_event,session)=>{if(session&&!currentUser){currentUser=session.user;try{await ensureProfile();await startApp()}catch(e){showAuth();status('authStatus',e.message,true)}}else if(!session){currentUser=null;showAuth()}});
+})();
+</script>
+</body></html>
